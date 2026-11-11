@@ -10,10 +10,10 @@
 
 ## 触发
 
-会话中出现下列措辞时自动触发：
+以下措辞可帮助 Agent 判断何时使用；是否自动触发取决于 CLI、配置和模型：
 
 - `sync up` / `tidy up docs` / `update memory` / `clean up docs`
-- `/sync` / `/neat`
+- 显式调用技能名称（具体语法因 CLI 而异）
 - `同步一下` / `整理文档` / `整理一下` / `更新记忆` / `梳理一下` / `收尾` / `这个阶段做完了` / `新人能直接上手`
 
 ## 安装
@@ -23,15 +23,32 @@
 | 平台 | 路径 |
 |------|------|
 | Claude Code | `~/.claude/skills/neat-freak/` |
-| OpenAI Codex | `~/.codex/skills/neat-freak/` |
+| OpenAI Codex | `~/.agents/skills/neat-freak/` |
 | OpenClaw | `~/.openclaw/skills/neat-freak/` |
-| OpenCode | 直接复用上面 Claude Code / Codex 的目录，无需另装 |
+| OpenCode | `~/.config/opencode/skills/neat-freak/`，也支持部分兼容目录 |
+| Gemini CLI | `~/.gemini/skills/neat-freak/`，或共享的 `~/.agents/skills/neat-freak/` |
 
 ```bash
 git clone https://github.com/jiangwanyutao/neat-freak.git ~/.claude/skills/neat-freak
 ```
 
 详细路径与同步矩阵见 `references/agent-paths.md` 与 `references/sync-matrix.md`。
+
+## 发现与排查
+
+技能是否自动选中由 CLI、权限和模型决定。请先查看实际生效路径；同名副本可能覆盖彼此。更新前检查来源和本地修改，不要直接覆盖。
+
+| CLI | 检查方式 | 状态说明 |
+|---|---|---|
+| Codex | 查看当前会话技能列表，显式指定 `$neat-freak` | 发现后仍需实际调用验证 |
+| Claude Code | 会话中查看技能列表并显式调用 `/neat-freak` | 启动新会话后检查 |
+| Gemini CLI | `gemini skills list --all` | 同级 `.agents/skills` 优先于 `.gemini/skills` |
+| OpenCode | 检查 `opencode --version`，会话中检查技能工具及权限 | 程序无法启动时先修复 CLI；发现不等于加载 |
+| OpenClaw | `openclaw skills info neat-freak` | 检查来源、Ready 状态和运行工作区 |
+| GitHub Copilot CLI | 会话中 `/skills list`、`/skills info neat-freak` | 参照官方文档配置路径后实测 |
+| Cursor | 检查 Skills 列表并显式调用 | 路径和 CLI 支持依版本而异，需实测 |
+
+诊断时比较同名目录、Git remote、HEAD 和未提交差异；记录实际来源后再决定如何处理。保留已有副本和本地修改。
 
 ## 边界
 
